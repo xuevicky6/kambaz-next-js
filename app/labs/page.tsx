@@ -2,6 +2,7 @@ import Link from "next/link";
 export default function Labs() {
   return (
     <div id="wd-labs">
+      <h3>Vicky Xue</h3>
       <h1>Labs</h1>
       <ul>
         <li>
