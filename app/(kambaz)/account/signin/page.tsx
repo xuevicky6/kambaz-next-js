@@ -1,21 +1,54 @@
+"use client";
+
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { setCurrentUser } from "../reducer";
+import { useDispatch } from "react-redux";
+import { useState } from "react";
+import * as db from "../../database";
+import { FormControl, Button } from "react-bootstrap";
 
 export default function Signin() {
+  const [credentials, setCredentials] = useState<any>({});
+  const dispatch = useDispatch();
+
+  const signin = () => {
+    const user = db.users.find(
+      (u: any) =>
+        u.username === credentials.username &&
+        u.password === credentials.password,
+    );
+    if (!user) return;
+    dispatch(setCurrentUser(user));
+    redirect("/dashboard");
+  };
+
   return (
     <div id="wd-signin-screen">
-      <h3>Sign in</h3>
-      <input placeholder="username" className="wd-username" /> <br />
-      <input
+      <h1>Sign in</h1>
+      <FormControl
+        defaultValue={credentials.username}
+        onChange={(e) =>
+          setCredentials({ ...credentials, username: e.target.value })
+        }
+        className="mb-2"
+        placeholder="username"
+        id="wd-username"
+      />
+      <FormControl
+        defaultValue={credentials.password}
+        onChange={(e) =>
+          setCredentials({ ...credentials, password: e.target.value })
+        }
+        className="mb-2"
         placeholder="password"
         type="password"
-        className="wd-password"
-      />{" "}
-      <br />
-      <Link href="profile" id="wd-signin-btn">
+        id="wd-password"
+      />
+      <Button onClick={signin} id="wd-signin-btn" className="w-100 mb-2">
         Sign in
-      </Link>{" "}
-      <br />
-      <Link href="signup" id="wd-signup-link">
+      </Button>
+      <Link id="wd-signup-link" href="/account/signup">
         Sign up
       </Link>
     </div>

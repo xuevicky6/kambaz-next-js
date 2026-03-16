@@ -37,6 +37,12 @@ export default function TOC() {
       </Nav.Item>
 
       <Nav.Item>
+        <Nav.Link as={Link} href="/labs/lab4" active={isActive("/labs/lab4")}>
+          Lab 4
+        </Nav.Link>
+      </Nav.Item>
+
+      <Nav.Item>
         <Nav.Link
           as={Link}
           href="/account/signin"
