@@ -3,7 +3,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { useState } from "react";
 import { addAssignment } from "../reducer";
-import { v4 as uuidv4 } from "uuid";
+import * as assignmentsClient from "../client";
 import FormControl from "react-bootstrap/FormControl";
 import Button from "react-bootstrap/Button";
 
@@ -12,23 +12,19 @@ export default function NewAssignment() {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  const [assignment, setAssignment] = useState<any>({
-    _id: uuidv4(),
+  const [assignment, setAssignment] = useState({
     title: "New Assignment",
     description: "New Assignment Description",
     points: 100,
     dueDate: "",
     availableFrom: "",
     availableUntil: "",
-    course: cid,
+    course: cid as string,
   });
 
-  const handleSave = () => {
-    dispatch(addAssignment(assignment));
-    router.push(`/courses/${cid}/assignments`);
-  };
-
-  const handleCancel = () => {
+  const handleSave = async () => {
+    const created = await assignmentsClient.createAssignment(cid as string, assignment);
+    dispatch(addAssignment(created));
     router.push(`/courses/${cid}/assignments`);
   };
 
@@ -39,9 +35,7 @@ export default function NewAssignment() {
         id="wd-name"
         className="mb-3"
         value={assignment.title}
-        onChange={(e) =>
-          setAssignment({ ...assignment, title: e.target.value })
-        }
+        onChange={(e) => setAssignment({ ...assignment, title: e.target.value })}
       />
       <FormControl
         as="textarea"
@@ -49,9 +43,7 @@ export default function NewAssignment() {
         rows={5}
         className="mb-3"
         value={assignment.description}
-        onChange={(e) =>
-          setAssignment({ ...assignment, description: e.target.value })
-        }
+        onChange={(e) => setAssignment({ ...assignment, description: e.target.value })}
       />
       <div className="mb-3">
         <label htmlFor="wd-points">Points</label>
@@ -59,12 +51,7 @@ export default function NewAssignment() {
           id="wd-points"
           type="number"
           value={assignment.points}
-          onChange={(e) =>
-            setAssignment({
-              ...assignment,
-              points: parseInt(e.target.value),
-            })
-          }
+          onChange={(e) => setAssignment({ ...assignment, points: parseInt(e.target.value) })}
         />
       </div>
       <div className="mb-3">
@@ -73,9 +60,7 @@ export default function NewAssignment() {
           id="wd-due-date"
           type="date"
           value={assignment.dueDate}
-          onChange={(e) =>
-            setAssignment({ ...assignment, dueDate: e.target.value })
-          }
+          onChange={(e) => setAssignment({ ...assignment, dueDate: e.target.value })}
         />
       </div>
       <div className="mb-3">
@@ -84,9 +69,7 @@ export default function NewAssignment() {
           id="wd-available-from"
           type="date"
           value={assignment.availableFrom}
-          onChange={(e) =>
-            setAssignment({ ...assignment, availableFrom: e.target.value })
-          }
+          onChange={(e) => setAssignment({ ...assignment, availableFrom: e.target.value })}
         />
       </div>
       <div className="mb-3">
@@ -95,9 +78,7 @@ export default function NewAssignment() {
           id="wd-available-until"
           type="date"
           value={assignment.availableUntil}
-          onChange={(e) =>
-            setAssignment({ ...assignment, availableUntil: e.target.value })
-          }
+          onChange={(e) => setAssignment({ ...assignment, availableUntil: e.target.value })}
         />
       </div>
       <hr />
@@ -105,16 +86,12 @@ export default function NewAssignment() {
         <Button
           variant="secondary"
           className="me-2"
-          onClick={handleCancel}
+          onClick={() => router.push(`/courses/${cid}/assignments`)}
           id="wd-cancel-assignment-click"
         >
           Cancel
         </Button>
-        <Button
-          variant="danger"
-          onClick={handleSave}
-          id="wd-save-assignment-click"
-        >
+        <Button variant="danger" onClick={handleSave} id="wd-save-assignment-click">
           Save
         </Button>
       </div>

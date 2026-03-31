@@ -1,31 +1,32 @@
 "use client";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useDispatch } from "react-redux";
 import { setCurrentUser } from "../reducer";
-import { RootState } from "../../store";
 import { Button, FormControl } from "react-bootstrap";
+import * as client from "../client";
 
 export default function Profile() {
   const [profile, setProfile] = useState<any>({});
   const dispatch = useDispatch();
-  const { currentUser } = useSelector(
-    (state: RootState) => state.accountReducer,
-  ) as { currentUser: any };
+  const router = useRouter();
 
-  const fetchProfile = () => {
-    if (!currentUser) return redirect("/account/signin");
-    setProfile(currentUser);
+  const update = async () => {
+    await client.updateUser(profile);
+    dispatch(setCurrentUser(profile));
   };
 
-  const signout = () => {
+  const signout = async () => {
+    await client.signout();
     dispatch(setCurrentUser(null));
-    redirect("/account/signin");
+    router.push("/account/signin");
   };
 
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    client.profile()
+      .then(setProfile)
+      .catch(() => router.push("/account/signin"));
+  }, [router]);
 
   return (
     <div className="wd-profile-screen">
@@ -36,33 +37,25 @@ export default function Profile() {
             id="wd-username"
             className="mb-2"
             defaultValue={profile.username}
-            onChange={(e) =>
-              setProfile({ ...profile, username: e.target.value })
-            }
+            onChange={(e) => setProfile({ ...profile, username: e.target.value })}
           />
           <FormControl
             id="wd-password"
             className="mb-2"
             defaultValue={profile.password}
-            onChange={(e) =>
-              setProfile({ ...profile, password: e.target.value })
-            }
+            onChange={(e) => setProfile({ ...profile, password: e.target.value })}
           />
           <FormControl
             id="wd-firstname"
             className="mb-2"
             defaultValue={profile.firstName}
-            onChange={(e) =>
-              setProfile({ ...profile, firstName: e.target.value })
-            }
+            onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
           />
           <FormControl
             id="wd-lastname"
             className="mb-2"
             defaultValue={profile.lastName}
-            onChange={(e) =>
-              setProfile({ ...profile, lastName: e.target.value })
-            }
+            onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
           />
           <FormControl
             id="wd-dob"
@@ -88,6 +81,9 @@ export default function Profile() {
             <option value="FACULTY">Faculty</option>
             <option value="STUDENT">Student</option>
           </select>
+          <Button onClick={update} className="w-100 mb-2" id="wd-update-btn">
+            Update
+          </Button>
           <Button onClick={signout} className="w-100 mb-2" id="wd-signout-btn">
             Sign out
           </Button>

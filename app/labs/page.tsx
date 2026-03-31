@@ -26,6 +26,11 @@ export default function Labs() {
           </Link>
         </li>
         <li>
+          <Link href="/labs/lab5" id="wd-lab5-link">
+            Lab 5: Node.js Basics{" "}
+          </Link>
+        </li>
+        <li>
           <Link href="/" id="wd-kambaz-link">
             Kambaz{" "}
           </Link>{" "}

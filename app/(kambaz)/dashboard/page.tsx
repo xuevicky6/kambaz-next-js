@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addNewCourse, deleteCourse, updateCourse } from "../courses/reducer";
+import {
+  addNewCourse,
+  deleteCourse,
+  updateCourse,
+  setCourses,
+} from "../courses/reducer";
+import * as coursesClient from "../courses/client";
 import { enroll, unenroll } from "../enrollments/reducer";
 import { RootState } from "../store";
 import Link from "next/link";
@@ -32,6 +38,30 @@ export default function Dashboard() {
     image: "/images/reactjs.jpg",
     description: "New Description",
   });
+
+  const fetchCourses = async () => {
+    const allCourses = await coursesClient.fetchAllCourses();
+    dispatch(setCourses(allCourses));
+  };
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  const addCourse = async () => {
+    const newCourse = await coursesClient.createCourse(course);
+    dispatch(addNewCourse(newCourse));
+  };
+
+  const removeCourse = async (courseId: string) => {
+    await coursesClient.deleteCourse(courseId);
+    dispatch(deleteCourse(courseId));
+  };
+
+  const editCourse = async () => {
+    await coursesClient.updateCourse(course);
+    dispatch(updateCourse(course));
+  };
 
   const isEnrolled = (courseId: string) =>
     enrollments.some(
@@ -68,7 +98,7 @@ export default function Dashboard() {
               className="float-end ms-2"
               variant="primary"
               id="wd-add-new-course-click"
-              onClick={() => dispatch(addNewCourse(course))}
+              onClick={addCourse}
             >
               Add
             </Button>
@@ -76,7 +106,7 @@ export default function Dashboard() {
               className="float-end"
               variant="warning"
               id="wd-update-course-click"
-              onClick={() => dispatch(updateCourse(course))}
+              onClick={editCourse}
             >
               Update
             </Button>
@@ -149,11 +179,8 @@ export default function Dashboard() {
                           id="wd-unenroll-click"
                           onClick={(e) => {
                             e.preventDefault();
-                            dispatch(
-                              unenroll({
-                                userId: currentUser._id,
-                                courseId: c._id,
-                              }),
+                            coursesClient.unenrollFromCourse(c._id).then(() =>
+                              dispatch(unenroll({ userId: currentUser._id, courseId: c._id }))
                             );
                           }}
                         >
@@ -166,11 +193,8 @@ export default function Dashboard() {
                           id="wd-enroll-click"
                           onClick={(e) => {
                             e.preventDefault();
-                            dispatch(
-                              enroll({
-                                userId: currentUser._id,
-                                courseId: c._id,
-                              }),
+                            coursesClient.enrollInCourse(c._id).then(() =>
+                              dispatch(enroll({ userId: currentUser._id, courseId: c._id }))
                             );
                           }}
                         >
@@ -186,7 +210,7 @@ export default function Dashboard() {
                           id="wd-delete-course-click"
                           onClick={(e) => {
                             e.preventDefault();
-                            dispatch(deleteCourse(c._id));
+                            removeCourse(c._id);
                           }}
                         >
                           Delete

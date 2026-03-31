@@ -46,7 +46,7 @@ export default function KambazNavigation() {
       {/* Account link */}
       <ListGroupItem
         as={Link}
-        href="/account/signin"
+        href="/account"
         className={`border-0 text-center text-decoration-none
           ${isActive("/account") ? "bg-white text-danger" : "bg-black text-white"}`}
       >

@@ -1,18 +1,29 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { assignments } from "../../../database";
-import { v4 as uuidv4 } from "uuid";
 
-const initialState = {
-  assignments: assignments,
+type Assignment = {
+  _id: string;
+  title: string;
+  course: string;
+  description?: string;
+  points?: number;
+  dueDate?: string;
+  availableFrom?: string;
+  availableUntil?: string;
+};
+
+const initialState: { assignments: Assignment[] } = {
+  assignments: [],
 };
 
 const assignmentsSlice = createSlice({
   name: "assignments",
   initialState,
   reducers: {
+    setAssignments: (state, { payload: assignments }) => {
+      state.assignments = assignments;
+    },
     addAssignment: (state, { payload: assignment }) => {
-      const newAssignment = { ...assignment, _id: uuidv4() };
-      state.assignments = [...state.assignments, newAssignment] as any;
+      state.assignments = [...state.assignments, assignment];
     },
     deleteAssignment: (state, { payload: assignmentId }) => {
       state.assignments = state.assignments.filter(
@@ -22,18 +33,11 @@ const assignmentsSlice = createSlice({
     updateAssignment: (state, { payload: assignment }) => {
       state.assignments = state.assignments.map((a: any) =>
         a._id === assignment._id ? assignment : a,
-      ) as any;
-    },
-    setAssignments: (state, { payload: assignments }) => {
-      state.assignments = assignments;
+      );
     },
   },
 });
 
-export const {
-  addAssignment,
-  deleteAssignment,
-  updateAssignment,
-  setAssignments,
-} = assignmentsSlice.actions;
+export const { setAssignments, addAssignment, deleteAssignment, updateAssignment } =
+  assignmentsSlice.actions;
 export default assignmentsSlice.reducer;

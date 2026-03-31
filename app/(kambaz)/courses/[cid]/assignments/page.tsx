@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
-import { deleteAssignment } from "./reducer";
+import { setAssignments, deleteAssignment } from "./reducer";
+import * as assignmentsClient from "./client";
 import { RootState } from "../../../store";
 import Link from "next/link";
 import { BsGripVertical } from "react-icons/bs";
@@ -19,74 +20,62 @@ export default function Assignments() {
   const { cid } = useParams();
   const router = useRouter();
   const dispatch = useDispatch();
-  const { assignments } = useSelector(
-    (state: RootState) => state.assignmentsReducer,
-  );
-  const { currentUser } = useSelector(
-    (state: RootState) => state.accountReducer,
-  ) as { currentUser: any };
+  const { assignments } = useSelector((state: RootState) => state.assignmentsReducer);
+  const { currentUser } = useSelector((state: RootState) => state.accountReducer) as { currentUser: { role: string; _id: string } | null };
 
   const [showModal, setShowModal] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const isFaculty = currentUser?.role === "FACULTY";
 
+  useEffect(() => {
+    assignmentsClient.findAssignmentsForCourse(cid as string)
+      .then((data) => dispatch(setAssignments(data)));
+  }, [cid, dispatch]);
+
   const confirmDelete = (id: string) => {
     setSelectedId(id);
     setShowModal(true);
   };
 
-  const handleDelete = () => {
-    if (selectedId) dispatch(deleteAssignment(selectedId));
+  const handleDelete = async () => {
+    if (selectedId) {
+      await assignmentsClient.deleteAssignment(selectedId);
+      dispatch(deleteAssignment(selectedId));
+    }
     setShowModal(false);
     setSelectedId(null);
   };
 
   return (
     <div id="wd-assignments">
-      {/* Delete Confirmation Modal */}
       <Modal show={showModal} onHide={() => setShowModal(false)}>
         <Modal.Header closeButton>
           <Modal.Title>Confirm Delete</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          Are you sure you want to delete this assignment?
-        </Modal.Body>
+        <Modal.Body>Are you sure you want to delete this assignment?</Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowModal(false)}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={handleDelete}>
-            Delete
-          </Button>
+          <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+          <Button variant="danger" onClick={handleDelete}>Delete</Button>
         </Modal.Footer>
       </Modal>
 
-      {/* Controls */}
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <input
-          type="text"
-          placeholder="Search for Assignment"
-          className="form-control w-25"
-        />
+        <input type="text" placeholder="Search for Assignment" className="form-control w-25" />
         <div>
-          <Button variant="secondary" className="me-2">
-            + Group
-          </Button>
+          <Button variant="secondary" className="me-2">+ Group</Button>
           {isFaculty && (
             <Button
               variant="danger"
               id="wd-add-assignment-click"
               onClick={() => router.push(`/courses/${cid}/assignments/new`)}
             >
-              <FaPlus className="me-2" />
-              Assignment
+              <FaPlus className="me-2" />Assignment
             </Button>
           )}
         </div>
       </div>
 
-      {/* Assignment List */}
       <ListGroup className="rounded-0">
         <ListGroupItem className="p-0 mb-3">
           <div className="p-3 bg-secondary text-white d-flex justify-content-between align-items-center">
@@ -95,22 +84,16 @@ export default function Assignments() {
               ASSIGNMENTS
             </div>
             <div>
-              <span className="badge border border-dark text-dark me-2">
-                40% of Total
-              </span>
+              <span className="badge border border-dark text-dark me-2">40% of Total</span>
               <FaPlus className="me-2" />
               <IoEllipsisVertical />
             </div>
           </div>
-
           <ListGroup className="rounded-0">
             {assignments
               .filter((a: any) => a.course === cid)
               .map((assignment: any) => (
-                <ListGroupItem
-                  key={assignment._id}
-                  className="d-flex justify-content-between align-items-center"
-                >
+                <ListGroupItem key={assignment._id} className="d-flex justify-content-between align-items-center">
                   <div className="d-flex align-items-center">
                     <BsGripVertical className="me-2 fs-3" />
                     <div>
@@ -121,12 +104,10 @@ export default function Assignments() {
                         {assignment.title}
                       </Link>
                       <div className="text-muted small">
-                        Multiple Modules | Due {assignment.dueDate} |{" "}
-                        {assignment.points} pts
+                        Multiple Modules | Due {assignment.dueDate} | {assignment.points} pts
                       </div>
                     </div>
                   </div>
-
                   {isFaculty && (
                     <div className="d-flex align-items-center">
                       <FaTrash
